@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /profiles/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      // xp, coins, and skillScores are Cloud-Function-only (Admin SDK) - a modified
+      // client cannot grant itself currency or skill score directly.
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.xp == 0
+                    && request.resource.data.coins == 0;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /contentBank/{questionId} {
+      allow read: if request.auth != null;
+      allow write: if false; // content pipeline writes via Admin SDK only
+    }
+
+    match /rateLimits/{uid} {
+      allow read, write: if false; // Cloud Functions (Admin SDK) only
+    }
+  }
+}
