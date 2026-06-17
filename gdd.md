@@ -162,16 +162,30 @@ Rebenchmarked against typical casual/hyper-casual mobile ranges rather than aspi
 
 The v1.0 figures (>60% D1, >35% D7, >$8 blended eCPM) are achievable in narrow segments but unrealistic as blended global launch targets — keeping both columns avoids setting the team up for a false failure signal early.
 
-## 17. Risk Register
+## 17. Potential Failure Points & Risk Mitigation
 
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Lives system blocks the core loop, killing the "infinite scroll" feel | High — directly undermines the USP | Split lives by mode per §8; casual feed never blocks |
-| Content repetition at scale (finite question banks) | High — breaks immersion for power users | Minimum bank sizing per §5; procedural generation where possible |
-| Leaderboard/score cheating | Medium — damages competitive credibility | Server-side validation per §13 |
-| COPPA/GDPR-K non-compliance | High — legal/regulatory exposure | Age-gating and data minimization per §3, built in from Phase 1 |
-| Ad fatigue / churn from interstitials | Medium | Explicit frequency caps per §10 |
-| Aggressive roadmap timeline vs. actual headcount | Medium | Validate Phase 1 scope against confirmed team size before committing |
+### 17.1 Technical Risks
+
+| Risk | Probability | Impact | Mitigation |
+|---|---|---|---|
+| Performance degradation | Medium | High | Object pooling for game cards (reuse, don't instantiate/destroy per swipe); per-device performance budgets tested on representative low/mid-range hardware; automated nightly regression bot that swipes hundreds of cards and flags frame-time drops |
+| Firebase cost scaling | High | Medium | Cloud Billing budget alerts from day 1; batch analytics writes instead of per-answer writes; client-side caching of leaderboard snapshots instead of real-time listeners; move leaderboards off Firestore onto sharded counters / Realtime Database (see §13); cost-per-DAU model before launch |
+| AI content quality | Medium | High | Soft-launch quarantine — new AI-generated questions go to a small traffic % first, promoted to full rotation only after normal completion/accuracy stats; computational answer-validation before content enters the bank; player-facing "report this question" button that auto-pauses items after enough reports |
+| iOS/Android parity | Low | Medium | Device test matrix based on actual target-market device distribution (likely mid-range Android-heavy, not flagship-only); weekly physical-device testing, not just simulator; safe-area-aware UI scaling from day 1 |
+
+### 17.2 Business Risks
+
+| Risk | Probability | Impact | Mitigation |
+|---|---|---|---|
+| User churn after 7 days | High | High | Instrument early-churn signals (3 wrong answers in a row, <5 games in session one) and intervene with easier content or personalized push rather than generic re-engagement; guarantee a "win" within the first 60 seconds of onboarding; streak rewards and streak freeze (§9) for players past the first session |
+| Low monetization conversion | Medium | Medium | A/B test paywall *timing* (post-personal-best vs. cold open) rather than relying on price tiers alone; track full funnel (impression → tap → purchase screen → completed) to find the actual drop-off point; time-limited intro pricing in week 1 |
+| Competitor copy-cats | High | Medium | Game mechanics generally aren't legally defensible — treat IP protection (trademark on brand/logo) as a minor lever, not the main one. The real moat is the adaptive-difficulty data advantage and the social/leaderboard graph creating switching costs, plus shipping new modes faster than a clone can match |
+| Content fatigue | Medium | Medium | Defined content cadence with an owner (e.g., one new mode/month, one themed event/quarter) rather than "regularly"; track per-category engagement decay over time to add variety proactively; Phase 3 creator puzzle packs as a longer-term supply source |
+| Lives system blocks the core loop, killing the "infinite scroll" feel | Medium | High | Split lives by mode per §8; casual feed never blocks |
+| Content repetition at scale (finite question banks) | Medium | High | Minimum bank sizing per §5; procedural generation where possible |
+| Leaderboard/score cheating | Medium | Medium | Server-side validation per §13 |
+| COPPA/GDPR-K non-compliance | Low | High | Age-gating and data minimization per §3, built in from Phase 1 |
+| Aggressive roadmap timeline vs. actual headcount | Medium | Medium | Validate Phase 1 scope against confirmed team size before committing |
 
 ## 18. Art, Audio, Animation
 
